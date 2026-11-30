@@ -22,6 +22,21 @@ const ServicePopup: React.FC<ServicePopupProps> = ({ isOpen, onClose }) => {
     if (!isOpen) setSelectedService('');
   }, [isOpen]);
 
+  // Close on Escape + lock page scroll while open
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen, onClose]);
+
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) onClose();
   };
@@ -39,19 +54,22 @@ const ServicePopup: React.FC<ServicePopupProps> = ({ isOpen, onClose }) => {
       className={`popup-overlay${isOpen ? ' active' : ''}`}
       id="projectPopup"
       onClick={handleOverlayClick}
+      aria-hidden={!isOpen}
     >
-      <div className="popup-window">
+      <div className="popup-window" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
         <button className="popup-close" id="closePopup" onClick={onClose} aria-label="Close">
           ✕
         </button>
-        <h3 className="popup-title">Select Service</h3>
+        <span className="eyebrow popup-eyebrow">New project</span>
+        <h3 className="popup-title" id="popupTitle">Select Service</h3>
         <div className="cubes-container">
-          {SERVICES.map((service) => (
+          {SERVICES.map((service, i) => (
             <div
               key={service}
               className={`service-cube${selectedService === service ? ' selected' : ''}`}
               data-service={service}
               role="button"
+              aria-pressed={selectedService === service}
               tabIndex={0}
               onClick={() => setSelectedService(service)}
               onKeyDown={(e) => {
@@ -61,7 +79,8 @@ const ServicePopup: React.FC<ServicePopupProps> = ({ isOpen, onClose }) => {
                 }
               }}
             >
-              {service}
+              <span className="cube-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="cube-label">{service}</span>
             </div>
           ))}
         </div>
@@ -69,6 +88,7 @@ const ServicePopup: React.FC<ServicePopupProps> = ({ isOpen, onClose }) => {
           href={mailtoHref}
           className={`popup-submit-btn${selectedService ? ' enabled' : ''}`}
           id="submitProject"
+          aria-disabled={!selectedService}
         >
           Send Request
         </a>

@@ -1,4 +1,5 @@
 import React from 'react';
+import SplitText from './SplitText';
 
 /* СЕКЦИЯ 2: ИИ-КОМПЕТЕНЦИИ — original content and order */
 const pillars = [
@@ -19,14 +20,26 @@ const pillars = [
 const Capabilities: React.FC = () => {
   return (
     <section id="capabilities">
-      <h2 className="section-title">Core Capabilities</h2>
-      <div className="capabilities-grid">
-        {pillars.map((pillar) => (
-          <div className="pillar glass" key={pillar.title}>
-            <h3>{pillar.title}</h3>
-            <p>{pillar.text}</p>
-          </div>
-        ))}
+      <div className="cap-layout">
+        <header className="cap-aside">
+          <span className="eyebrow reveal">01 — Services</span>
+          <h2 className="section-title">
+            <SplitText text="Core Capabilities" accent={['Capabilities']} />
+          </h2>
+        </header>
+
+        <div className="cap-list">
+          {pillars.map((p, i) => (
+            <article className="cap-row spot reveal" key={p.title}>
+              <span className="cap-num">{String(i + 1).padStart(2, '0')}</span>
+              <div className="cap-body">
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </div>
+              <span className="cap-arrow" aria-hidden="true">↗</span>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
